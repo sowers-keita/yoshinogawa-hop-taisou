@@ -471,5 +471,21 @@
   const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 </script>
+<script>
+/* sowers HP閲覧カウンター：閲覧とLINEボタンの回数だけを記録（個人を特定する情報は送らない） */
+(function(){try{
+  var SITE='yoshinogawa';
+  var q=location.search;
+  try{if(/[?&]me=1(&|$)/.test(q))localStorage.setItem('sowers_notrack','1');if(/[?&]me=0(&|$)/.test(q))localStorage.removeItem('sowers_notrack');}catch(e){}
+  var off=false;try{off=localStorage.getItem('sowers_notrack')==='1';}catch(e){}
+  if(off||navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent))return;
+  var vid='';try{vid=localStorage.getItem('sowers_vid')||'';if(!vid){vid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem('sowers_vid',vid);}}catch(e){}
+  var ref='';try{ref=document.referrer?new URL(document.referrer).hostname:'';}catch(e){}
+  var U='https://ihdrkukgeqqktzxmlrzy.supabase.co/rest/v1/hp_hits',K='sb_publishable_-Q-BiuJ-PqeUG04nOcVnRA_LL9Ri3J3';
+  function send(kind){try{fetch(U,{method:'POST',keepalive:true,headers:{'apikey':K,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({site:SITE,path:location.pathname.slice(0,200),kind:kind,ref:ref.slice(0,120)||null,vid:vid.slice(0,40)||null})}).catch(function(){});}catch(e){}}
+  send('view');
+  document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;var h=a.getAttribute('href')||'';if(/lin\.ee|line\.me/.test(h))send('line');else if(/^mailto:/i.test(h))send('mail');else if(/^tel:/i.test(h))send('tel');},true);
+}catch(e){}})();
+</script>
 </body>
 </html>
